@@ -99,6 +99,5 @@ document.addEventListener("keydown",function(event) {
 
     if (closetNote !== -1) {
         notes.splice(closetNote,1)
-        
     }
 })
