@@ -46,3 +46,21 @@ body {
     height: 100%;
     display: block;
 }
+
+#typingScreen {
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    color: white;
+    font-size: 40px;
+    font-weight: bold;
+    display: none;
+    z-index: 10;
+    white-space: pre;
+}
+
+#typingScreen .typed {
+    color: #70DDA0;
+    font-weight: bold;
+}
