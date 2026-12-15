@@ -1,6 +1,9 @@
 const canvas = document.getElementById("gameCanvas");
 const typingScreen = document.getElementById("typingScreen");
 const ctx = canvas.getContext("2d");
+const healthFill = document.getElementById("healthFill");
+const deathScreen = document.getElementById("deathScreen");
+const restartButt = document.getElementById("restartButt");
 
 const keys = ["d","f","j","k"];
 
@@ -14,14 +17,22 @@ const noteSize = 65;
 const noteSpeed = 9;
 const travelTime = 2;
 
-let notes = [
+const origNotes = [
     {time: 3, lane: 0},
     {time: 3.5, lane: 1},
     {time: 4, lane: 2},
     {time: 4.5, lane: 3},
-    {time: 5, lane: 2}
+    {time: 5, lane: 2},
+    {time: 6, lane: 3},
+    //Type Break
+    {time: 10, lane: 2},
+    {time: 11, lane: 3},
+    {time: 12, lane: 2},
+    {time: 13, lane: 3},
+    {time: 15, lane: 3}
 ];
 
+let notes = origNotes.map(note => ({...note}));
 let typing = [
     {time: 7, words:["LOCK IN BRO"]}
 ]
@@ -29,9 +40,13 @@ let typing = [
 let noteTimer = 0;
 let playing = false;
 let songTime = 0;
+let health = 100;
+
 let typingActive = false;
 let currentWord = 0;
 let letterTyped = 0;
+let typingComp = false;
+let typingTime = 0;
 
 
 startButt.addEventListener("click", function() {
@@ -42,9 +57,32 @@ startButt.addEventListener("click", function() {
     canvas.height = window.innerHeight;
 
     songTime = 0;
+    health = 100;
+    updateHP();
     playing = true;
     gameLoop();
 });
+
+restartButt.addEventListener("click", function() {
+    notes = origNotes.map(note => ({...note}));
+
+    songTime = 0;
+    health= 100;
+    updateHP();
+
+    typingActive = false;
+    currentWord = 0;
+    letterTyped = 0;
+    typingTime = 0;
+
+    typingScreen.style.display = "none";
+    deathScreen.style.display = "none";
+
+    playing = true;
+    typingComp = false;
+    gameLoop();
+});
+
 
 function drawGame() {
     ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -73,6 +111,8 @@ function drawGame() {
         note.y += noteSpeed;
 
         if(note.y > canvas.height) {
+            health -= 10;
+            updateHP();
             notes.splice(i,1);
         }
     }
@@ -94,20 +134,39 @@ function updateTypingDisplay() {
     typingScreen.innerHTML = display;
 }
 
+function updateHP() {
+    healthFill.style.width = health + "%"
 
-
+    if (health <= 0) {
+        playing = false;
+        deathScreen.style.display = "block"
+    }
+}
 
 function gameLoop() {
     if (!playing) return;
     songTime+= 1/60;
 
-    if(typing.length > 0 && songTime >= typing[0].time && !typingActive) {
+    if(typing.length > 0 && songTime >= typing[0].time && !typingActive && !typingComp) {
         typingActive = true;
         currentWord = 0;
+        typingTime = 5;
 
         typingScreen.style.display = "block";
         letterTyped = 0;
         updateTypingDisplay();
+    }
+
+    if (typingActive) {
+        typingTime -= 1/60;
+        if(typingTime<=0) {
+            health -= 20;
+            updateHP();
+
+            typingActive = false;
+            typingComp = true;
+            typingScreen.style.display = "none";
+        }
     }
 
     for(let note of notes) {
@@ -154,13 +213,13 @@ document.addEventListener("keydown",function(event) {
                     updateTypingDisplay();
                 } else {
                     typingActive = false;
+                    typingComp = true;
                     typingScreen.style.display = "none";
                 }
             } else {
                 updateTypingDisplay();
             }
         }
-        return;
     }
 
     //normal rhythem game portion

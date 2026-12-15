@@ -64,3 +64,37 @@ body {
     color: #70DDA0;
     font-weight: bold;
 }
+
+#healthBar {
+    position: absolute;
+    top: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 20px;
+    background-color: #444;
+    border-radius: 10px;
+    overflow: hidden;
+    z-index: 10;
+}
+
+#healthFill {
+    width: 100%;
+    height: 100%;
+    background-color: #70DDA0;
+    transition: width 0.2s;
+}
+
+#deathScreen {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    background: #222;
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    z-index: 20;
+}
