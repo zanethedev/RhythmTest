@@ -111,3 +111,38 @@ body {
     display: none;
     z-index: 15;
 }
+
+#winScreen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 10, 25, 0.95);
+    color: white;
+    z-index: 1000;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+#winScreen h1 {
+    font-size: 60px;
+    color: #70DDA0;
+}
+
+#winScreen h2 {
+    font-size: 35px;
+}
+
+#winScreen p {
+    font-size: 20px;
+}
+
+#winRestart {
+    padding: 15px 35px;
+    font-size: 20px;
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+}
