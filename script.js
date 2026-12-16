@@ -7,6 +7,10 @@ const restartButt = document.getElementById("restartButt");
 const hitMessage = document.getElementById("hitMessage");
 
 const keys = ["d","f","j","k"];
+let heldKeys = [];
+let activeHold = null;
+let holdStartHeight = 0;
+let holdProgress = 0;
 
 const startButt = document.getElementById("startButt");
 const menu = document.getElementById("menu");
@@ -22,7 +26,7 @@ const origNotes = [
     {time: 3, lane: 0},
     {time: 3.5, lane: 1},
     {time: 4, lane: 2},
-    {time: 4.5, lane: 3},
+    {time: 4.5, lane: 3, duration: 5},
     {time: 5, lane: 2},
     {time: 6, lane: 3},
     //Type Break
@@ -76,6 +80,10 @@ restartButt.addEventListener("click", function() {
     letterTyped = 0;
     typingTime = 0;
 
+    heldKeys = [];
+    activeHold = null;
+    holdProgress = 0;
+
     typingScreen.style.display = "none";
     deathScreen.style.display = "none";
 
@@ -87,12 +95,12 @@ restartButt.addEventListener("click", function() {
 
 function drawGame() {
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    let startX = (canvas.width-lanes*laneWidth)/2
+    let startX = (canvas.width-lanes*laneWidth)/2;
 
     for (let index = 0; index < lanes; index++) {
         let x = startX + index * laneWidth;
 
-        ctx.fillStyle = "#151522"
+        ctx.fillStyle = "#151522";
         ctx.fillRect(x,0,laneWidth-5,canvas.height);
 
         ctx.fillStyle = "white";
@@ -100,24 +108,60 @@ function drawGame() {
     }
 
     for (let i = notes.length-1; i >= 0; i--) {
-
         let note = notes[i];
-        if(!note.spawned) continue;
 
-        let x = startX + note.lane * laneWidth +15;
+        if (!note.spawned) continue;
 
-        ctx.fillStyle = "#ffffff"
-        ctx.fillRect(x,note.y,noteSize,25);
-        
-        note.y += noteSpeed;
+        let x = startX + note.lane * laneWidth + 15;
+        let hitPosition = canvas.height - 120;
 
-        if(note.y > canvas.height) {
+        if (note.duration) {
+            let holdHeight;
+
+            if (note === activeHold) {
+                holdHeight = holdStartHeight * (note.remaining/note.duration);
+            } else {
+                holdHeight = note.duration * noteSpeed * 5;
+            }
+
+            ctx.fillStyle = "#70DDA0";
+            ctx.fillRect(
+                x,
+                note.y - holdHeight + 25,
+                noteSize,
+                holdHeight
+            );
+
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(x,note.y,noteSize,25);
+
+        } else {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(x,note.y,noteSize,25);
+        }
+
+        if (note !== activeHold) {
+            note.y += noteSpeed;
+        }
+
+        if (note.duration && note !== activeHold) {
+            let holdHeight = note.duration * noteSpeed * 5;
+
+            if (note.y - holdHeight + 25 > hitPosition) {
+                health -= 10;
+                updateHP();
+                notes.splice(i,1);
+            }
+        }
+
+        else if (!note.duration && note.y > hitPosition+40) {
             health -= 10;
             updateHP();
             notes.splice(i,1);
         }
     }
 }
+
 
 function showHitMessage(message) {
     hitMessage.innerText = message
@@ -161,6 +205,24 @@ function updateHP() {
 function gameLoop() {
     if (!playing) return;
     songTime+= 1/60;
+    if(activeHold !== null) {
+        if (heldKeys.includes(activeHold.key)) {
+            activeHold.remaining -= noteSpeed/60;
+
+            if(activeHold.remaining <= 0) {
+                showHitMessage("YOUR GOATED");
+                
+                notes.splice(notes.indexOf(activeHold),1);
+                activeHold = null;
+            }
+        } else {
+            health -= 10;
+            updateHP();
+
+            notes.splice(notes.indexOf(activeHold),1);
+            activeHold = null;
+        }
+    }
 
     if(typing.length > 0 && songTime >= typing[0].time && !typingActive && !typingComp) {
         typingActive = true;
@@ -250,6 +312,7 @@ document.addEventListener("keydown",function(event) {
 
     for (let index = 0; index < notes.length; index++) {
         let note = notes[index]
+        if(note.started) continue;
         let noteCenter = note.y + 12.5;
 
         let distance = Math.abs(noteCenter-hitPosition)
@@ -263,15 +326,37 @@ document.addEventListener("keydown",function(event) {
 
     if (closetNote !== -1) {
         let note = notes[closetNote];
-        let noteCenter = note.y + 12.5;
-        let distance = Math.abs(noteCenter-hitPosition);
 
-        if(distance<=15) {
-            showHitMessage("YOUR GOATED!");
-        } else if(distance<=30) {
-            showHitMessage("YOUR COOL!");
+        if (note.duration) {
+            activeHold = note;
+            activeHold.key= keys[note.lane];
+            activeHold.remaining = note.duration;
+            activeHold.started = true;
+
+            holdStartHeight = note.duration * noteSpeed *5;
+        } else {
+            let noteCenter = note.y + 12.5;
+            let distance = Math.abs(noteCenter-hitPosition);
+
+            if(distance<=15) {
+                showHitMessage("YOUR GOATED!");
+            } else if(distance<=30) {
+                showHitMessage("YOUR COOL!");
+            }
+            
+            notes.splice(closetNote,1)
         }
-        
-        notes.splice(closetNote,1)
     }
+});
+
+document.addEventListener("keydown", function (event){
+    let key = event.key.toLowerCase();
+    if (keys.includes(key) && !heldKeys.includes(key)) {
+        heldKeys.push(key);
+    }
+})
+
+document.addEventListener("keyup", function (event){
+    let key = event.key.toLowerCase();
+    heldKeys = heldKeys.filter(k=>k!==key);
 })
