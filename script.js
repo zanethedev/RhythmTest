@@ -254,7 +254,7 @@ function gameLoop() {
     if(typing.length > 0 && songTime >= typing[0].time && !typingActive && !typingComp) {
         typingActive = true;
         currentWord = 0;
-        typingTime = 3;
+        typingTime = 4;
 
         typingScreen.style.display = "block";
         letterTyped = 0;
