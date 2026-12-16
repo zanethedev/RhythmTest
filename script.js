@@ -4,6 +4,7 @@ const ctx = canvas.getContext("2d");
 const healthFill = document.getElementById("healthFill");
 const deathScreen = document.getElementById("deathScreen");
 const restartButt = document.getElementById("restartButt");
+const hitMessage = document.getElementById("hitMessage");
 
 const keys = ["d","f","j","k"];
 
@@ -118,6 +119,16 @@ function drawGame() {
     }
 }
 
+function showHitMessage(message) {
+    hitMessage.innerText = message
+    hitMessage.style.display = "block";
+
+    setTimeout(function() {
+        hitMessage.style.display = "none";
+    }, 700);
+}
+
+
 function updateTypingDisplay() {
     let sentence = typing[0].words[currentWord];
     let display = "";
@@ -135,11 +146,15 @@ function updateTypingDisplay() {
 }
 
 function updateHP() {
+    health = Math.max(0,health);
     healthFill.style.width = health + "%"
 
     if (health <= 0) {
         playing = false;
-        deathScreen.style.display = "block"
+
+        setTimeout(function name() {
+            deathScreen.style.display = "block"
+        },300);
     }
 }
 
@@ -247,6 +262,16 @@ document.addEventListener("keydown",function(event) {
     }
 
     if (closetNote !== -1) {
+        let note = notes[closetNote];
+        let noteCenter = note.y + 12.5;
+        let distance = Math.abs(noteCenter-hitPosition);
+
+        if(distance<=15) {
+            showHitMessage("YOUR GOATED!");
+        } else if(distance<=30) {
+            showHitMessage("YOUR COOL!");
+        }
+        
         notes.splice(closetNote,1)
     }
 })
