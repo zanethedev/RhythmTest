@@ -1,4 +1,4 @@
-# What's RhythmTest?
+# What's Tune Type?
 A **EXTREMELY** rough beta on a rhythm game concept I thought was cool. You play a normal rhythm game, but at 
 certain points you suddenly have to type words. This concept doesn't actually get to use the word typing gimmick that much other 
 than at the end, because coding a rhythm game was MUCH harder than I thought. 
